@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Code Search</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Mini Code Search</h1>
+    <form id="search-form">
+      <input type="text" id="query" placeholder="Search code or tasks..." required>
+      <select id="mode">
+        <option value="combined">Combined</option>
+        <option value="bm25">BM25</option>
+        <option value="emb">Embeddings</option>
+      </select>
+      <input type="text" id="arg_name" placeholder="Python arg filter (optional)">
+      <label class="checkbox">
+        <input type="checkbox" id="has_loop"> Has loop
+      </label>
+      <button type="submit">Search</button>
+    </form>
+
+    <section id="results"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById('search-form');
+    const results = document.getElementById('results');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      results.innerHTML = '<p>Searching...</p>';
+      const params = new URLSearchParams({
+        q: document.getElementById('query').value,
+        mode: document.getElementById('mode').value,
+      });
+      const arg = document.getElementById('arg_name').value;
+      if (arg) params.append('arg_name', arg);
+      if (document.getElementById('has_loop').checked) {
+        params.append('has_loop', 'true');
+      }
+      const res = await fetch(`/search?${params.toString()}`);
+      const data = await res.json();
+      renderResults(data.results || []);
+    });
+
+    function renderResults(items) {
+      if (!items.length) {
+        results.innerHTML = '<p>No results.</p>';
+        return;
+      }
+      results.innerHTML = items.map(item => `
+        <article class="card">
+          <header>
+            <div>
+              <h3>${item.title || item.file_path || 'Untitled'}</h3>
+              <p class="meta">${item.language || 'unknown'} · ${item.type} · ${item.file_path || 'task'}</p>
+            </div>
+            <div class="scores">
+              ${item.score_bm25 !== null ? `<span>BM25: ${item.score_bm25?.toFixed?.(2) || item.score_bm25}</span>` : ''}
+              ${item.score_emb !== null ? `<span>Emb: ${item.score_emb?.toFixed?.(2) || item.score_emb}</span>` : ''}
+              <span class="final">Score: ${item.score_final?.toFixed?.(3) || item.score_final}</span>
+            </div>
+          </header>
+          <div class="snippet" aria-label="code snippet">${item.snippet_html}</div>
+          ${item.start_line ? `<p class="lines">Lines ${item.start_line}-${item.end_line}</p>` : ''}
+        </article>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

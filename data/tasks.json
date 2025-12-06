@@ -1,0 +1,16 @@
+[
+  {
+    "title": "Two Sum Problem",
+    "description": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
+    "language": "python",
+    "solution": "def two_sum(nums, target):\n    lookup = {}\n    for i, n in enumerate(nums):\n        if target - n in lookup:\n            return [lookup[target - n], i]\n        lookup[n] = i\n    return []",
+    "tags": ["arrays", "hashmap"]
+  },
+  {
+    "title": "Reverse Linked List",
+    "description": "Reverse a singly linked list.",
+    "language": "cpp",
+    "solution": "struct ListNode {int val; ListNode* next;};\nListNode* reverseList(ListNode* head) {\n    ListNode* prev = nullptr;\n    while (head) {\n        ListNode* next = head->next;\n        head->next = prev;\n        prev = head;\n        head = next;\n    }\n    return prev;\n}",
+    "tags": ["linked-list"]
+  }
+]
