@@ -1,0 +1,23 @@
+.git
+__pycache__/
+*.py[cod]
+*.pyo
+*.swp
+.DS_Store
+.idea/
+.vscode/
+venv/
+.env
+.env.local
+.pytest_cache/
+.coverage
+
+# Data and generated artifacts
+data/index/
+*.npy
+*.pkl
+*.log
+*.sqlite
+
+# Docker-related
+docker-compose.override.yml
